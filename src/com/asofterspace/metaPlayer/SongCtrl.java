@@ -219,6 +219,41 @@ public class SongCtrl {
 		}
 	}
 
+	public void selectSongsOfArtistAndName(String artistSearchStr, String titleSearchStr) {
+
+		currentSongs = new ArrayList<>();
+		currentSongs.addAll(allSongs);
+
+		if (!"".equals(artistSearchStr)) {
+			artistSearchStr = artistSearchStr.toLowerCase();
+			List<Song> curCurSongs = new ArrayList<>();
+			for (Song song : currentSongs) {
+				if (song.getArtist().toLowerCase().contains(artistSearchStr)) {
+					if (!curCurSongs.contains(song)) {
+						curCurSongs.add(song);
+					}
+				}
+			}
+			currentSongs = curCurSongs;
+		}
+
+		titleSearchStr = Song.removeTitleBrackets(titleSearchStr);
+
+		if (!"".equals(titleSearchStr)) {
+			titleSearchStr = titleSearchStr.toLowerCase();
+			List<Song> curCurSongs = new ArrayList<>();
+			for (Song song : currentSongs) {
+				String songTitle = song.getLowTrimTitleWithoutBrackets();
+				if (songTitle.contains(titleSearchStr)) {
+					if (!curCurSongs.contains(song)) {
+						curCurSongs.add(song);
+					}
+				}
+			}
+			currentSongs = curCurSongs;
+		}
+	}
+
 	public void selectPlaylist(Record playlistToSelect, List<Record> allPlaylists) {
 
 		currentSongs = getSongsForPlaylist(playlistToSelect, allPlaylists, allSongs);

@@ -99,6 +99,8 @@ public class GUI extends MainWindow {
 	private Song currentlyPlayedSong = null;
 	private Song currentlySelectedSong = null;
 
+	private SearchGUI searchGUI = null;
+
 	private JPanel mainPanelRight;
 
 	private JMenuItem songAmountItem;
@@ -672,6 +674,21 @@ public class GUI extends MainWindow {
 			}
 		});
 		artists.add(songsWithSameName);
+
+		curItem = createJMenuItem("Search for Artist(s) and/or Title...");
+		GUI thisGUI = this;
+		curItem.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (searchGUI == null) {
+					searchGUI = new SearchGUI(thisGUI, songCtrl);
+				}
+
+
+				searchGUI.show(GUI.getFgColorCol(), GUI.getBgColorCol());
+			}
+		});
+		artists.add(curItem);
 
 		JMenu artistsByName = createJMenu("Artists by Name... (Sorted by Song Amount)");
 		artists.add(artistsByName);
@@ -1888,4 +1905,13 @@ public class GUI extends MainWindow {
 		}
 		GuiUtils.copyToClipboard(result.toString());
 	}
+
+	public static Color getBgColorCol() {
+		return bgColorCol;
+	}
+
+	public static Color getFgColorCol() {
+		return fgColorCol;
+	}
+
 }
