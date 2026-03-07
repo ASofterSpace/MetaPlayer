@@ -1795,7 +1795,7 @@ public class GUI extends MainWindow {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				songCtrl.selectSongsOfArtistNameStartingWith(bucketChar);
-				songCtrl.randomize();
+				songCtrl.sort(SortCriterion.ARTIST);
 				regenerateSongList();
 			}
 		});
