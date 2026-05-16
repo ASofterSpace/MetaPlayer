@@ -403,8 +403,8 @@ public class GUI extends MainWindow {
 		});
 		songs.add(exportPlaylistList2);
 
-		JMenuItem exportSongs = createJMenuItem("Export Currently Loaded Songs to Clipboard");
-		exportSongs.addActionListener(new ActionListener() {
+		JMenuItem exportSongsToClipboard2 = createJMenuItem("Export Currently Loaded Songs / Last Clicked Playlist to Clipboard");
+		exportSongsToClipboard2.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				StringBuilder result = new StringBuilder();
@@ -418,7 +418,16 @@ public class GUI extends MainWindow {
 				GuiUtils.copyToClipboard(result.toString());
 			}
 		});
-		songs.add(exportSongs);
+		songs.add(exportSongsToClipboard2);
+
+		JMenuItem exportSongsToFolder2 = createJMenuItem("Export Currently Loaded Songs / Last Clicked Playlist to Folder");
+		exportSongsToFolder2.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				exportPlaylistToFolder();
+			}
+		});
+		songs.add(exportSongsToFolder2);
 
 		songs.add(createSeparator());
 
@@ -733,6 +742,7 @@ public class GUI extends MainWindow {
 		});
 		playlists.add(songsOfAllPlaylistsWithCurSong);
 
+		/*
 		JMenuItem exportPlaylistList = createJMenuItem("Export List of Playlists to Clipboard");
 		exportPlaylistList.addActionListener(new ActionListener() {
 			@Override
@@ -741,6 +751,7 @@ public class GUI extends MainWindow {
 			}
 		});
 		playlists.add(exportPlaylistList);
+		*/
 
 		playlists.add(createSeparator());
 
@@ -1905,6 +1916,40 @@ public class GUI extends MainWindow {
 		}
 		GuiUtils.copyToClipboard(result.toString());
 	}
+
+	private void exportPlaylistToFolder() {
+
+		OpenFileDialog exportPlaylistDialog = new OpenFileDialog();
+
+		exportPlaylistDialog.setDialogTitle("Export Playlist Into Folder");
+		exportPlaylistDialog.setFileSelectionMode(OpenFileDialog.DIRECTORIES_ONLY);
+		exportPlaylistDialog.setMultiSelectionEnabled(false);
+
+		exportPlaylistDialog.showSaveDialog(new CallbackWithStatus() {
+			public void call(int status) {
+				switch (status) {
+
+					case OpenFileDialog.APPROVE_OPTION:
+
+						Directory exportToParentDir = exportPlaylistDialog.getSelectedDirectory();
+						Directory exportToDir = new Directory(exportToParentDir, songCtrl.getLastSelectedPlaylistName());
+						exportToDir.create();
+						List<Song> curSongs = songCtrl.getSongs();
+						for (Song cur : curSongs) {
+							File curFile = cur.getFile();
+							curFile.copyToDisk(exportToDir);
+						}
+						GuiUtils.notify("Exported " + curSongs.size() + " songs to:\n" + exportToDir.getCanonicalDirname());
+						break;
+
+					case OpenFileDialog.CANCEL_OPTION:
+						// cancel was pressed... do nothing for now
+						break;
+				}
+			}
+		});
+	}
+
 
 	public static Color getBgColorCol() {
 		return bgColorCol;

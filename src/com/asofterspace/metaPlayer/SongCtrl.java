@@ -27,6 +27,7 @@ public class SongCtrl {
 	public final static String PLAYLIST_EXT_MIN_RATING_KEY = "extendMinimumRating";
 	public final static String PLAYLIST_NAME_KEY = "name";
 	public final static String PLAYLIST_SUBLISTS_KEY = "sublists";
+	private final static String LAST_SELECTED_PLAYLIST_NAME_DEFAULT = "All Songs";
 
 	private ConfigFile songConfig;
 
@@ -36,6 +37,8 @@ public class SongCtrl {
 	// the songs that are currently being played, e.g. the current playlist,
 	// or all songs, or all songs of a certain artist, etc.
 	private List<Song> currentSongs;
+
+	private String lastSelectedPlaylistName;
 
 	private Random randomizer;
 
@@ -77,6 +80,7 @@ public class SongCtrl {
 
 	public void selectAllSongs() {
 
+		lastSelectedPlaylistName = LAST_SELECTED_PLAYLIST_NAME_DEFAULT;
 		currentSongs = new ArrayList<>();
 
 		for (Song song : allSongs) {
@@ -139,6 +143,8 @@ public class SongCtrl {
 	}
 
 	public void selectSongsOfArtist(String artist) {
+
+		lastSelectedPlaylistName = "Songs by " + artist;
 
 		currentSongs = new ArrayList<>();
 
@@ -256,6 +262,7 @@ public class SongCtrl {
 
 	public void selectPlaylist(Record playlistToSelect, List<Record> allPlaylists) {
 
+		lastSelectedPlaylistName = playlistToSelect.getString(PLAYLIST_NAME_KEY);
 		currentSongs = getSongsForPlaylist(playlistToSelect, allPlaylists, allSongs);
 	}
 
@@ -841,6 +848,10 @@ public class SongCtrl {
 			   filename.endsWith(".mov") ||
 			   filename.endsWith(".weba") ||
 			   filename.endsWith(".webm");
+	}
+
+	public String getLastSelectedPlaylistName() {
+		return lastSelectedPlaylistName;
 	}
 
 }
