@@ -1921,6 +1921,13 @@ public class GUI extends MainWindow {
 
 		OpenFileDialog exportPlaylistDialog = new OpenFileDialog();
 
+		// use the last-used directory
+		String lastDirectory = config.getValue(CONFIG_KEY_LAST_SONG_DIRECTORY);
+
+		if ((lastDirectory != null) && !"".equals(lastDirectory)) {
+			exportPlaylistDialog.setCurrentDirectory(new Directory(lastDirectory));
+		}
+
 		exportPlaylistDialog.setDialogTitle("Export Playlist Into Folder");
 		exportPlaylistDialog.setFileSelectionMode(OpenFileDialog.DIRECTORIES_ONLY);
 		exportPlaylistDialog.setMultiSelectionEnabled(false);
@@ -1930,6 +1937,8 @@ public class GUI extends MainWindow {
 				switch (status) {
 
 					case OpenFileDialog.APPROVE_OPTION:
+
+						config.set(CONFIG_KEY_LAST_SONG_DIRECTORY, exportPlaylistDialog.getCurrentDirectory().getCanonicalDirname());
 
 						Directory exportToParentDir = exportPlaylistDialog.getSelectedDirectory();
 						Directory exportToDir = new Directory(exportToParentDir, songCtrl.getLastSelectedPlaylistName());
