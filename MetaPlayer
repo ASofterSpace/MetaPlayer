@@ -1,5 +1,5 @@
 #!/bin/bash
 
-# cd `dirname "$0"`
+cd /cyber/prog/asofterspace/MetaPlayer/
 
-java -classpath "`dirname "$0"`/bin" -Xms16m -Xmx1024m com.asofterspace.metaPlayer.MetaPlayer "$@"
+java -classpath ./bin -Xms16m -Xmx1024m com.asofterspace.metaPlayer.MetaPlayer "$@"

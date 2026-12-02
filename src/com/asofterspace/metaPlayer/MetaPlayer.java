@@ -23,11 +23,12 @@ import javax.swing.SwingUtilities;
 public class MetaPlayer {
 
 	public final static String PROGRAM_TITLE = "MetaPlayer";
-	public final static String VERSION_NUMBER = "0.0.5.9(" + Utils.TOOLBOX_VERSION_NUMBER + ")";
-	public final static String VERSION_DATE = "25. September 2019 - 16. May 2026";
+	public final static String VERSION_NUMBER = "0.0.6.0(" + Utils.TOOLBOX_VERSION_NUMBER + ")";
+	public final static String VERSION_DATE = "25. September 2019 - 2. Dezember 2026";
 
 	private static ConfigFile config;
 	private static ConfigFile playlistConfig;
+	private static String importArtistBasedOnTopLevelFolderInside;
 
 	private static TimingCtrl timingCtrl;
 	private static PlayerCtrl playerCtrl;
@@ -98,7 +99,7 @@ public class MetaPlayer {
 
 		try {
 			// load settings
-			config = new ConfigFile("settings", true);
+			config = new ConfigFile("settings", false);
 
 			// create a default config file, if necessary
 			if (config.getAllContents().isEmpty()) {
@@ -109,10 +110,11 @@ public class MetaPlayer {
 		} catch (JsonParseException e) {
 			complainThenExit("settings", e);
 		}
+		importArtistBasedOnTopLevelFolderInside = config.getValue("importArtistBasedOnTopLevelFolderInside");
 
 		try {
 			// load playlists
-			playlistConfig = new ConfigFile("playlists", true);
+			playlistConfig = new ConfigFile("playlists", false);
 
 			JSON playlistRoot = playlistConfig.getAllContents();
 
@@ -206,4 +208,9 @@ public class MetaPlayer {
 		GuiUtils.complain(complainStr + "\n" + e);
 		System.exit(1);
 	}
+
+	public static String getImportArtistBasedOnTopLevelFolderInside() {
+		return importArtistBasedOnTopLevelFolderInside;
+	}
+
 }

@@ -73,7 +73,7 @@ public class Song {
 		this.path = path;
 		initFromPathArtistTitle(path, artistAndTitle);
 
-		renameFileIfNecessary();
+		renameFileOnOpeningIfNecessary();
 	}
 
 	private void initFromPathArtistTitle(String path, String artistAndTitle) {
@@ -86,6 +86,37 @@ public class Song {
 			if (altSongName.contains("/")) {
 				altSongName = altSongName.substring(altSongName.lastIndexOf("/") + 1);
 			}
+
+			// if we are importing something completely new...
+			if (artistAndTitle == null) {
+				// and if we are configured to import artists based on a top level folder
+				// inside a certain path, rather than the name of the particular file...
+				String baseOnTLFolder = MetaPlayer.getImportArtistBasedOnTopLevelFolderInside();
+				if (baseOnTLFolder != null) {
+					if (!(baseOnTLFolder.endsWith("/") || baseOnTLFolder.endsWith("\\"))) {
+						baseOnTLFolder += "/";
+					}
+					if (path.startsWith(baseOnTLFolder)) {
+						// ... then we set the artist name to the name of the top level folder...
+						artist = path.substring(baseOnTLFolder.length());
+						// ... and just that one, not deeper either!
+						if (artist.contains("/")) {
+							artist = artist.substring(0, artist.indexOf("/"));
+						}
+						if (artist.contains("\\")) {
+							artist = artist.substring(0, artist.indexOf("\\"));
+						}
+						// ... aaand the title to the actual name of the file!
+						title = altSongName;
+						String lowTitle = title.toLowerCase();
+						if (SongCtrl.fileNameLowIsASong(lowTitle)) {
+							title = title.substring(0, title.lastIndexOf("."));
+						}
+						return;
+					}
+				}
+			}
+
 			if ((artistAndTitle == null) || altSongName.contains(SPACED_DASH)) {
 				artistAndTitle = altSongName;
 			}
@@ -115,7 +146,7 @@ public class Song {
 		this.title = record.getString("title");
 		this.path = record.getString("path");
 
-		renameFileIfNecessary();
+		renameFileOnOpeningIfNecessary();
 
 		this.length = record.getInteger("length");
 		this.rating = record.getInteger("rating");
@@ -125,7 +156,7 @@ public class Song {
 		this.fileExists = (new File(this.path)).exists();
 	}
 
-	private void renameFileIfNecessary() {
+	private void renameFileOnOpeningIfNecessary() {
 		if (path.contains(WONKY_DASH_1) || path.contains(WONKY_DASH_2)) {
 			String newpath = path;
 			newpath = StrUtils.replaceAll(newpath, WONKY_DASH_1, DASH);
@@ -138,6 +169,27 @@ public class Song {
 			}
 			setPath(newpath);
 			initFromPathArtistTitle(this.path, null);
+		}
+	}
+
+	static void renameFileOnImportIfNecessary(File file) {
+
+		// sanitize filenames of freshly imported files
+		String localFileNameOrig = file.getLocalFilename();
+		String localFileNameReplaced = localFileNameOrig;
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "..", ".");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "&", "and");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "\t", " ");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "®", " ");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "!", " - ");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "：", " - ");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "  ", " ");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, " - - ", " - ");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "--", "-");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, " .", ".");
+		localFileNameReplaced = localFileNameReplaced.trim();
+		if (!localFileNameReplaced.equals(localFileNameOrig)) {
+			file.rename(localFileNameReplaced);
 		}
 	}
 

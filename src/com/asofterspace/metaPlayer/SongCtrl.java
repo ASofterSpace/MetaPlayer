@@ -47,7 +47,7 @@ public class SongCtrl {
 
 	public SongCtrl() throws JsonParseException {
 
-		songConfig = new ConfigFile("songs", true);
+		songConfig = new ConfigFile("songs", false);
 
 		// create a default config file, if necessary
 		if (songConfig.getAllContents().isEmpty()) {
@@ -636,6 +636,10 @@ public class SongCtrl {
 				counter += curRating;
 				amount++;
 			}
+		}
+
+		if (amount == 0) {
+			return 0;
 		}
 
 		return counter / amount;
