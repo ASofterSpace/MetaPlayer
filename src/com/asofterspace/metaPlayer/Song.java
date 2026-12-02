@@ -162,7 +162,7 @@ public class Song {
 			newpath = StrUtils.replaceAll(newpath, WONKY_DASH_1, DASH);
 			newpath = StrUtils.replaceAll(newpath, WONKY_DASH_2, DASH);
 			try {
-				System.out.println("Moving " + path + " to " + newpath + "...");
+				System.out.println("On start, moving " + path + " to " + newpath + "...");
 				Files.move(Paths.get(path), Paths.get(newpath));
 			} catch (IOException e) {
 				System.out.println("Oops - could not move " + path + " to " + newpath + "!");
@@ -172,24 +172,37 @@ public class Song {
 		}
 	}
 
-	static void renameFileOnImportIfNecessary(File file) {
+	public void renameFileDirectlyOnceAfterImportIfNecessary(File file) {
 
 		// sanitize filenames of freshly imported files
 		String localFileNameOrig = file.getLocalFilename();
 		String localFileNameReplaced = localFileNameOrig;
 		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "..", ".");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "(.", "");
 		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "&", "and");
 		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "\t", " ");
 		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "®", " ");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "#", " ");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "[360p]", "");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "[480p]", "");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "[720p]", "");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "[1080p]", "");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "[1920p]", "");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "!)", ")");
+		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, " - )", ")");
 		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "!", " - ");
 		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "：", " - ");
+		localFileNameReplaced = StrUtils.replaceAll(localFileNameReplaced, "_ ", " - ");
 		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "  ", " ");
 		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, " - - ", " - ");
 		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, "--", "-");
 		localFileNameReplaced = StrUtils.replaceAllRepeatedly(localFileNameReplaced, " .", ".");
 		localFileNameReplaced = localFileNameReplaced.trim();
 		if (!localFileNameReplaced.equals(localFileNameOrig)) {
+			System.out.println("On import, moving " + file.getParentDirectory().getCanonicalDirname() +
+				" > " + localFileNameOrig + " to " + localFileNameReplaced + "...");
 			file.rename(localFileNameReplaced);
+			initFromPathArtistTitle(file.getCanonicalFilename(), null);
 		}
 	}
 

@@ -30,6 +30,7 @@ public class SongCtrl {
 	private final static String LAST_SELECTED_PLAYLIST_NAME_DEFAULT = "All Songs";
 
 	private ConfigFile songConfig;
+	private ConfigFile config;
 
 	// all the songs that this SongCtrl has loaded
 	private List<Song> allSongs;
@@ -38,6 +39,7 @@ public class SongCtrl {
 	// or all songs, or all songs of a certain artist, etc.
 	private List<Song> currentSongs;
 
+	private String doNotImportSongPathsStartingWith;
 	private String lastSelectedPlaylistName;
 
 	private Random randomizer;
@@ -45,10 +47,12 @@ public class SongCtrl {
 	private GUI gui;
 
 
-	public SongCtrl() throws JsonParseException {
+	public SongCtrl(ConfigFile generalConfig) throws JsonParseException {
+
+		config = generalConfig;
+		doNotImportSongPathsStartingWith = config.getValue("doNotImportSongPathsStartingWith");
 
 		songConfig = new ConfigFile("songs", false);
-
 		// create a default config file, if necessary
 		if (songConfig.getAllContents().isEmpty()) {
 			songConfig.setAllContents(Record.emptyArray());
@@ -612,15 +616,28 @@ public class SongCtrl {
 		allSongs.add(song);
 	}
 
-	public void addUnlessAlreadyPresent(Song song) {
+	/**
+	 * Adds a song unless it is already present;
+	 * if it gets added, return it - if it is already present, return nothing (!)
+	 */
+	public Song addUnlessAlreadyPresent(Song song) {
+
+		if (doNotImportSongPathsStartingWith != null) {
+			if (song.getPath().startsWith(doNotImportSongPathsStartingWith)) {
+				return null;
+			}
+		}
+
 
 		for (Song curSong : allSongs) {
 			if (song.equals(curSong)) {
-				return;
+				return null;
 			}
 		}
 
 		add(song);
+
+		return song;
 	}
 
 	private int getAverageRatingOfPlaylistIfNeeded() {

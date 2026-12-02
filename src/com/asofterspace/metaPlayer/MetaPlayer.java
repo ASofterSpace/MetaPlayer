@@ -144,7 +144,7 @@ public class MetaPlayer {
 
 		try {
 			// load songs
-			songCtrl = new SongCtrl();
+			songCtrl = new SongCtrl(config);
 		} catch (JsonParseException e) {
 			complainThenExit("songs", e);
 		}

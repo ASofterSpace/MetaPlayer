@@ -1530,9 +1530,11 @@ public class GUI extends MainWindow {
 	private void importSong(File file) {
 
 		if (SongCtrl.fileNameLowIsASong(file.getFilename().toLowerCase())) {
-			Song.renameFileOnImportIfNecessary(file);
 
-			songCtrl.addUnlessAlreadyPresent(new Song(file));
+			Song addedSong = songCtrl.addUnlessAlreadyPresent(new Song(file));
+			if (addedSong != null) {
+				addedSong.renameFileDirectlyOnceAfterImportIfNecessary(file);
+			}
 		}
 	}
 
